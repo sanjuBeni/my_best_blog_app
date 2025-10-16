@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Hash;
 use Laravel\Passport\Contracts\OAuthenticatable;
 use Laravel\Passport\HasApiTokens;
 
@@ -47,4 +48,14 @@ class User extends Authenticatable implements OAuthenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function setPasswordAttribute($value) {
+        // Only hash the password if it's provided and the user is being created
+        // or if password is being explicitly updated
+        if($value && (!$this->exists || $this->isDirty('password'))) {
+            $this->attributes['password'] = Hash::make($value);
+        }
+
+    }
+
 }
